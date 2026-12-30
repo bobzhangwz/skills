@@ -1,0 +1,64 @@
+# See https://pre-commit.com for hook configuration.
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: [--fix=lf]
+
+  - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
+    rev: 3.11.1
+    hooks:
+      - id: editorconfig-checker
+        name: Check EditorConfig compliance
+
+  - repo: local
+    hooks:
+      - id: oxfmt-docs-config
+        name: Check TOML/Markdown/YAML/JSON formatting with oxfmt
+        entry: oxfmt --check '**/*.{toml,md,markdown,yaml,yml,json,jsonc}'
+        language: node
+        additional_dependencies:
+          - oxfmt@0.85.0
+        pass_filenames: false
+        always_run: true
+
+      - id: static-analysis
+        name: Run stack-specific static analysis
+        entry: devbox run lint
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: architecture-check
+        name: Run architecture dependency rules
+        entry: devbox run arch:check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: fast-tests
+        name: Run fast unit tests
+        entry: devbox run test:fast
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
+
+      - id: full-tests
+        name: Run full test suite before push
+        entry: devbox run test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

@@ -1,0 +1,35 @@
+# Architecture enforcement with {{ARCH_LIBRARY}}
+
+- Date: {{DATE}}
+- Status: Accepted
+
+## Context
+
+`{{PROJECT_NAME}}` starts as one deployable modular monolith with domain-oriented modules. The dependency rule must be executable so that boundaries do not exist only in documentation.
+
+The selected stack is `{{STACK}}`. The chosen architecture library is `{{ARCH_LIBRARY}}` (`{{ARCH_PACKAGE}}` version `{{ARCH_VERSION}}`), from the archunit.net family at {{ARCH_SOURCE}}. The archunit.net libraries are independent open-source projects and are not affiliated with TNG ArchUnit.
+
+## Decision
+
+Enforce the layer and context dependency rules in `tests/architecture/` using `{{ARCH_LIBRARY}}`.
+
+- Domain code must remain independent of transport, persistence frameworks, brokers, and concrete infrastructure.
+- Application code depends on domain and ports, not concrete adapters.
+- Infrastructure implements application/domain ports.
+- Only the entry/composition module wires concrete implementations.
+- Cross-context access uses published contracts or events.
+- Module/context graphs must be acyclic.
+
+{{BASELINE_DECISION}}
+
+Deliberate exceptions require an explicit allowlist/baseline entry, a row in root `ARCHITECTURE.md`, and this ADR or a follow-up ADR describing the trade-off.
+
+## Consequences
+
+- Dependency violations fail the architecture check and fast verification.
+- The architecture test and `ARCHITECTURE.md` maps must be updated together when boundaries change.
+- The chosen third-party library must be version-pinned and audited during dependency updates.
+
+## Alternatives considered
+
+{{CANONICAL_TOOL}} was considered as the mature stack-native/canonical alternative. The archunit.net family was selected because the project requested a uniform ArchUnit-style architecture-test approach across language adapters.

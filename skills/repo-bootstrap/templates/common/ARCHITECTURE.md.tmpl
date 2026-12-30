@@ -1,0 +1,90 @@
+# Architecture
+
+> Status: bootstrap scaffold for `{{PROJECT_NAME}}`. Replace placeholder assumptions with verified facts as the system is modeled.
+
+## System Context
+
+`{{PROJECT_NAME}}` {{SYSTEM_SUMMARY}}.
+
+Key integrations:
+
+- {{EXTERNAL_SYSTEM_1}}
+- {{EXTERNAL_SYSTEM_2}}
+
+Load reality: {{LOAD_REALITY}}. Record back-of-envelope requests, data volume, users, and throughput here once known; do not present guesses as measurements.
+
+```mermaid
+C4Context
+  title System Context — {{PROJECT_NAME}}
+  Person(user, "User", "Primary actor")
+  System(app, "{{PROJECT_NAME}}", "{{SYSTEM_SUMMARY}}")
+  System_Ext(external1, "{{EXTERNAL_SYSTEM_1}}", "External dependency")
+  System_Ext(external2, "{{EXTERNAL_SYSTEM_2}}", "External dependency")
+  Rel(user, app, "Uses")
+  Rel(app, external1, "Integrates with")
+  Rel(app, external2, "Integrates with")
+```
+
+## Layer Map & Dependency Rule
+
+The repository is a modular monolith with one entry/composition module.
+
+| Layer / module                      | Responsibility                                           | May depend on                                 | Must not depend on                                    |
+| ----------------------------------- | -------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| `{{ENTRY_MODULE}}`                  | Process entrypoint, configuration, dependency wiring     | All concrete adapters and application modules | Business rules placed in the entrypoint               |
+| `contexts/<context>/transport`      | Protocol and DTO mapping                                 | Application                                   | Infrastructure internals, domain persistence models   |
+| `contexts/<context>/application`    | Use cases, commands/queries, ports, transactions         | Domain, contracts                             | Concrete infrastructure, frameworks as business rules |
+| `contexts/<context>/domain`         | Entities, values, domain services, repository interfaces | Stable domain/shared types only               | Transport, databases, brokers, ORM/framework models   |
+| `contexts/<context>/infrastructure` | Persistence, external clients, messaging adapters        | Domain/application ports, SDKs                | Use-case orchestration                                |
+| `packages/contracts`                | Published cross-context events, DTOs, ports              | Stable shared types                           | Context internals                                     |
+| `packages/platform`                 | Technical cross-cutting utilities                        | External technical libraries                  | Business context modules                              |
+| `tests/architecture`                | Executable dependency rules                              | Whole source graph                            | Production runtime code                               |
+
+Current architecture violations:
+
+| Violation                   | Location | Fix | Status |
+| --------------------------- | -------- | --- | ------ |
+| None in greenfield baseline | —        | —   | Clean  |
+
+The executable baseline lives in `tests/architecture/` and the selected stack's ArchUnit test. Update this table when a baseline exception or deliberate deviation exists.
+
+```mermaid
+C4Container
+  title Container Diagram — {{PROJECT_NAME}}
+  Person(user, "User")
+  Container(entry, "Bootstrap entry", "{{STACK}}", "Single process entrypoint and composition root")
+  Container(contexts, "Domain contexts", "{{STACK}} modules", "Domain, application, transport, and infrastructure modules")
+  Container(contracts, "Published contracts", "Shared package", "Cross-context events, DTOs, and ports")
+  ContainerDb(data, "Data store", "{{DATA_STORE}}", "System of record")
+  System_Ext(external, "External systems", "APIs / messaging", "Integrations and anti-corruption adapters")
+  Rel(user, entry, "Uses")
+  Rel(entry, contexts, "Starts and wires")
+  Rel(contexts, contracts, "Publishes/consumes")
+  Rel(contexts, data, "Reads/writes through adapters")
+  Rel(contexts, external, "Calls/subscribes through adapters")
+```
+
+## Bounded Contexts & Context Map
+
+| Context               | Responsibility             | Owns glossary/ADRs                                                                   | Relationships               | Anti-corruption layer                                    |
+| --------------------- | -------------------------- | ------------------------------------------------------------------------------------ | --------------------------- | -------------------------------------------------------- |
+| `{{DEFAULT_CONTEXT}}` | {{CONTEXT_RESPONSIBILITY}} | `contexts/{{DEFAULT_CONTEXT}}/GLOSSARY.md`, `contexts/{{DEFAULT_CONTEXT}}/docs/adr/` | Initial placeholder context | Add when an external model differs from the domain model |
+
+Replace the placeholder context with real bounded contexts during domain modeling. Cross-context collaboration must use published contracts, domain events, or an explicit anti-corruption layer.
+
+## Data & Storage Decisions
+
+- System of record: {{SYSTEM_OF_RECORD}}.
+- Storage engines: {{STORAGE_ENGINES}}.
+- Isolation/consistency model: {{ISOLATION_MODEL}}.
+- Replication/backup: {{REPLICATION}}.
+- Derived data/caches: {{DERIVED_DATA}}.
+
+Record irreversible storage choices in ADRs under `docs/adr/`. Distinguish authoritative data from derived, cached, or indexed data.
+
+## Decision Log
+
+| Date     | Decision                                                                    | Why                                                                   | Alternatives rejected                                                                        |
+| -------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| {{DATE}} | Use one modular monolith entrypoint with executable architecture boundaries | Keeps deployment simple while preserving future extraction paths      | Multiple deployables before independent runtime/release need; unenforced package conventions |
+| {{DATE}} | Use the archunit.net `{{STACK}}` architecture library                       | Requested uniform ArchUnit-style governance across the selected stack | Stack-native canonical tooling; documented in the architecture-tool ADR                      |

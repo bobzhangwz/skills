@@ -1,0 +1,36 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.dev.example
+
+# Devbox / direnv local state
+.devbox/
+.direnv/
+
+# Dependency directories and build/test outputs (stack-specific manifests and lockfiles stay tracked)
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+vendor/bundle/
+target/
+build/
+dist/
+out/
+coverage/
+.gradle/
+bin/
+obj/
+*.tsbuildinfo
+
+# Installed third-party skills are restored from skills-lock.json with:
+# npx -y skills@latest install --agent claude-code
+.agents/skills/
+.claude/skills/
+
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp

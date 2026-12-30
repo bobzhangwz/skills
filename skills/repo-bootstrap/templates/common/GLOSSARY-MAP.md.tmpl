@@ -1,0 +1,13 @@
+# Glossary Map
+
+## Contexts
+
+- [{{PROJECT_NAME}} system](./GLOSSARY.md): system-wide terms shared across bounded contexts.
+- [{{DEFAULT_CONTEXT}}](./contexts/{{DEFAULT_CONTEXT_PATH}}/GLOSSARY.md): {{CONTEXT_RESPONSIBILITY}}.
+
+## Relationships
+
+- `{{DEFAULT_CONTEXT}}` is the initial placeholder bounded context. Replace or split it as real domains emerge.
+- Cross-context terms must be published through contracts or events; do not duplicate one concept under competing names.
+
+<!-- Add relationships as the domain model develops: upstream/downstream, shared kernel, customer/supplier, anti-corruption layer, and published language. -->

@@ -1,0 +1,49 @@
+# {{MODULE_NAME}} Architecture
+
+## Responsibility
+
+{{MODULE_RESPONSIBILITY}}
+
+This module does **not** own:
+
+- {{MODULE_NON_RESPONSIBILITY_1}}
+- {{MODULE_NON_RESPONSIBILITY_2}}
+
+## Bounded context and ownership
+
+- Owning context: `{{CONTEXT_NAME}}`
+- Module type: {{MODULE_TYPE}}
+- Public entry points/API: {{PUBLIC_API}}
+
+## Dependencies
+
+### Allowed incoming dependencies
+
+{{ALLOWED_INCOMING}}
+
+### Allowed outgoing dependencies
+
+{{ALLOWED_OUTGOING}}
+
+### Forbidden dependencies
+
+- Domain code must not import transport, persistence frameworks, brokers, or concrete infrastructure.
+- Application code must not depend on concrete adapters.
+- Do not import another bounded context's internal packages; use its published contract or events.
+- Do not create cycles between modules or contexts.
+
+The executable version of this policy lives in `tests/architecture/`.
+
+## Data ownership
+
+- Authoritative data: {{AUTHORITATIVE_DATA}}
+- Storage model: {{STORAGE_MODEL}}
+- Derived/cached data: {{DERIVED_DATA}}
+
+## Local decisions and violations
+
+| Date / ID | Decision or violation     | Why / fix                                       | Status   |
+| --------- | ------------------------- | ----------------------------------------------- | -------- |
+| {{DATE}}  | Bootstrap module boundary | Establishes the initial modular monolith layout | Accepted |
+
+For system-wide decisions, use root [`../../docs/adr/`](../../docs/adr/) or the owning context's `docs/adr/` directory.

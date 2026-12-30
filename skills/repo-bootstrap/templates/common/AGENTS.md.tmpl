@@ -1,0 +1,75 @@
+# AGENTS.md
+
+Agent instructions for `{{PROJECT_NAME}}`. Keep this file as a router: authoritative details live in the linked maps, docs, code, and installed skills.
+
+## Required reading before structural changes
+
+1. Read [ARCHITECTURE.md](./ARCHITECTURE.md) for the system context, dependency rule, C4 diagram, data decisions, and violation baseline.
+2. Read [ARCHITECTURE-MAP.md](./ARCHITECTURE-MAP.md), then the local `ARCHITECTURE.md` for every module you change.
+3. Read [GLOSSARY-MAP.md](./GLOSSARY-MAP.md) and the owning context glossary before naming domain concepts, issues, tests, or APIs.
+4. Read relevant ADRs in `docs/adr/` and `contexts/*/docs/adr/`. Surface contradictions with an accepted ADR instead of silently violating it.
+
+## Architecture rule
+
+The repository starts as one deployable modular monolith with one entry/composition module.
+
+- Domain code stays independent of frameworks, transport, databases, brokers, and concrete infrastructure.
+- Application code depends on domain and ports, not concrete adapters.
+- Infrastructure implements ports; the entry module alone wires all concrete implementations.
+- Cross-context dependencies go through published contracts/events, never another context's internals.
+- Keep module/context graphs acyclic.
+- When a dependency edge changes, update the executable architecture test, root `ARCHITECTURE-MAP.md`, and affected `ARCHITECTURE.md` files in the same change.
+
+The executable rule is run with:
+
+```bash
+devbox run arch:check
+```
+
+## Common commands
+
+```bash
+direnv allow                 # activate Devbox and .env.dev
+devbox install               # install reproducible toolchain
+devbox run format:check      # check TOML/Markdown/YAML/JSON formatting with oxfmt
+devbox run arch:check        # run architecture dependency rules
+devbox run test:fast         # run fast tests
+devbox run check             # run full local verification
+pre-commit run --all-files   # run all configured hooks
+```
+
+## Environment
+
+- Copy `.env.dev.example` to `.env.dev` for local secrets. `.env.dev` is never committed.
+- `.envrc` activates Devbox through direnv and loads `.env.dev` with `dotenv_if_exists`.
+
+## Skills
+
+Restore installed skills after cloning:
+
+```bash
+npx -y skills@latest install --agent claude-code
+```
+
+See [docs/agents/skills.md](./docs/agents/skills.md) for the Matt Pocock and Wondelai skill families and when to use them.
+
+- Use `domain-modeling` when writing or changing a glossary, glossary map, or ADR.
+- Use `clean-architecture` for boundaries, use cases, adapters, and dependency direction.
+- Use `clean-code` for readability, naming, functions, comments, error handling, and tests.
+- Use `domain-driven-design` for bounded contexts, context maps, ubiquitous language, and invariants.
+- Use `setup-matt-pocock-skills` only when explicitly asked to configure the issue tracker, triage labels, or agent domain-docs block.
+
+Do not edit generated `.agents/skills/` or `.claude/skills/` directories.
+
+## Documentation maintenance
+
+- Every module/package has an `ARCHITECTURE.md`; add one when creating a module.
+- Root `ARCHITECTURE-MAP.md` is the module inventory.
+- Root `GLOSSARY-MAP.md` routes terminology and context relationships.
+- Add an ADR for hard-to-reverse, surprising, trade-off-driven decisions.
+- Do not create empty glossary entries or ADRs: record real terms and decisions only.
+
+## Git and completion
+
+- Do not commit, push, create a remote, or open a PR unless the user explicitly asks.
+- Before reporting completion, run the relevant checks above and report failures faithfully with their exact command and output summary.

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/jetify-com/devbox/0.23.0/.schema/devbox.schema.json",
+  "packages": ["direnv", "nodejs_22", "pre-commit"],
+  "shell": {
+    "scripts": {
+      "format": "npx --yes oxfmt@0.85.0 --write '**/*.{toml,md,markdown,yaml,yml,json,jsonc}'",
+      "format:check": "npx --yes oxfmt@0.85.0 --check '**/*.{toml,md,markdown,yaml,yml,json,jsonc}'",
+      "lint": "{{LINT_COMMAND}}",
+      "arch:check": "{{ARCH_CHECK_COMMAND}}",
+      "test:fast": "{{TEST_FAST_COMMAND}}",
+      "test": "{{TEST_COMMAND}}",
+      "check": "pre-commit run --all-files && {{TEST_COMMAND}}"
+    }
+  }
+}

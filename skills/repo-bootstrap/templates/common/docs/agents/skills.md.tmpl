@@ -1,0 +1,23 @@
+# Installed agent skills
+
+Third-party skills are not committed as directories. `skills-lock.json` records their sources and hashes; restore them after cloning with:
+
+```bash
+npx -y skills@latest install --agent claude-code
+```
+
+## Skill families
+
+| Family               | Source                                 | Restore/add command                                                                                                        | Use when                                                                                      |
+| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Matt Pocock skills   | `mattpocock/skills`                    | `npx -y skills@latest add mattpocock/skills --skill '*' --agent claude-code --symlink --yes --no-gitignore`                | Domain modeling, ADRs, specs, tickets, reviews, and the one-time repository agent setup       |
+| Clean Architecture   | `wondelai/skills/clean-architecture`   | `npx -y skills@latest add wondelai/skills --skill clean-architecture --agent claude-code --symlink --yes --no-gitignore`   | Moving rules out of frameworks, defining boundaries/use cases, reviewing dependency direction |
+| Clean Code           | `wondelai/skills/clean-code`           | `npx -y skills@latest add wondelai/skills --skill clean-code --agent claude-code --symlink --yes --no-gitignore`           | Reviewing names, functions, comments, error handling, tests, or cleanup                       |
+| Domain-Driven Design | `wondelai/skills/domain-driven-design` | `npx -y skills@latest add wondelai/skills --skill domain-driven-design --agent claude-code --symlink --yes --no-gitignore` | Modeling bounded contexts, ubiquitous language, context maps, and invariants                  |
+
+## Key Matt Pocock skills
+
+- `setup-matt-pocock-skills`: configures issue tracker, optional triage labels, and domain documentation routing.
+- `domain-modeling`: owns `GLOSSARY.md`, `GLOSSARY-MAP.md`, and ADR content/format.
+
+Run `npx -y skills@latest list` to inspect currently installed skills. Do not edit `.agents/skills/` or `.claude/skills/`; update the upstream source or project-level instructions instead.
