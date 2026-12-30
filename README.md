@@ -10,12 +10,23 @@ Bootstraps a new repository with:
 
 - Devbox and direnv with `.env.dev`;
 - pre-commit, EditorConfig, and oxfmt for TOML/Markdown/YAML/JSON;
-- Matt Pocock and Wondelai skills restored from a committed lockfile;
+- Matt Pocock, Wondelai, and `c4-architecture` skills restored from a committed lockfile;
 - stack-specific ArchUnit-style architecture tests;
 - a one-entry modular-monolith layout with domain-oriented modules;
 - root/module `ARCHITECTURE.md`, architecture and glossary maps, glossaries, and ADRs;
+- root `c4context.md` and `c4container.md`, plus `c4component.md` for every module/package;
+- PR-time C4 review/update guidance and pull-request checklist;
 - concise `AGENTS.md` routing;
 - the explicit final `setup-matt-pocock-skills` handoff.
+
+### `c4-architecture`
+
+Maintains C4 documentation in the repository-specific contract:
+
+- `c4context.md` at the repository root;
+- `c4container.md` at the repository root;
+- `c4component.md` beside every module/package;
+- PR review guidance for architecture drift and affected diagram updates.
 
 ## Install
 
@@ -24,6 +35,15 @@ Global installation for repeated repository setup:
 ```bash
 npx -y skills@latest add bobzhangwz/skills \
   --skill repo-bootstrap \
+  --skill c4-architecture \
+  -g --agent claude-code --symlink --yes
+```
+
+Install only the C4 skill globally:
+
+```bash
+npx -y skills@latest add bobzhangwz/skills \
+  --skill c4-architecture \
   -g --agent claude-code --symlink --yes
 ```
 
@@ -49,7 +69,7 @@ npx -y skills@latest install --agent claude-code
 
 ## Development
 
-The skill source lives in [`skills/repo-bootstrap/`](./skills/repo-bootstrap/). Stack-specific details are disclosed through reference files under `skills/repo-bootstrap/references/stacks/`.
+Skill sources live under [`skills/`](./skills/): [`repo-bootstrap`](./skills/repo-bootstrap/) and [`c4-architecture`](./skills/c4-architecture/). Stack-specific bootstrap details are disclosed through reference files under `skills/repo-bootstrap/references/stacks/`.
 
 Validate discovery locally:
 

@@ -1,20 +1,24 @@
 # Architecture Map
 
-This map is the index of every module/package. Root architecture rules live in [ARCHITECTURE.md](./ARCHITECTURE.md); local details live in each module's `ARCHITECTURE.md`.
+This map is the index of every module/package. Root architecture rules live in [ARCHITECTURE.md](./ARCHITECTURE.md); local details and C4 component views live beside each module.
 
-| Module / package               | Type                | Entry | Responsibility                                    | Architecture doc                                                       | Glossary / ADR ownership                                                                                            |
-| ------------------------------ | ------------------- | ----: | ------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `{{ENTRY_MODULE}}`             | Entry/composition   |   Yes | Process startup, configuration, dependency wiring | [ARCHITECTURE.md](./{{ENTRY_MODULE_PATH}}/ARCHITECTURE.md)             | Root                                                                                                                |
-| `contexts/{{DEFAULT_CONTEXT}}` | Domain context      |    No | {{CONTEXT_RESPONSIBILITY}}                        | [ARCHITECTURE.md](./contexts/{{DEFAULT_CONTEXT_PATH}}/ARCHITECTURE.md) | [Glossary](./contexts/{{DEFAULT_CONTEXT_PATH}}/GLOSSARY.md) / [ADRs](./contexts/{{DEFAULT_CONTEXT_PATH}}/docs/adr/) |
-| `packages/contracts`           | Published contracts |    No | Cross-context DTOs, events, and ports             | [ARCHITECTURE.md](./packages/contracts/ARCHITECTURE.md)                | Root glossary                                                                                                       |
-| `packages/platform`            | Technical platform  |    No | Cross-cutting technical utilities                 | [ARCHITECTURE.md](./packages/platform/ARCHITECTURE.md)                 | Root glossary                                                                                                       |
-| `tests/architecture`           | Architecture tests  |    No | Executable dependency rules and baseline          | [ARCHITECTURE.md](./tests/architecture/ARCHITECTURE.md)                | Root ADRs                                                                                                           |
+| Module / package               | Type                | Entry | Responsibility                                    | Architecture doc                                                       | C4 component                                                                       | Glossary / ADR ownership                                                                                            |
+| ------------------------------ | ------------------- | ----: | ------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `{{ENTRY_MODULE}}`             | Entry/composition   |   Yes | Process startup, configuration, dependency wiring | [ARCHITECTURE.md](./{{ENTRY_MODULE_PATH}}/ARCHITECTURE.md)             | [c4component.md](./{{ENTRY_MODULE_PATH}}/c4component.md)                           | Root                                                                                                                |
+| `contexts/{{DEFAULT_CONTEXT}}` | Domain context      |    No | {{CONTEXT_RESPONSIBILITY}}                        | [ARCHITECTURE.md](./contexts/{{DEFAULT_CONTEXT_PATH}}/ARCHITECTURE.md) | [c4component.md](./contexts/{{DEFAULT_CONTEXT_PATH}}/c4component.md)               | [Glossary](./contexts/{{DEFAULT_CONTEXT_PATH}}/GLOSSARY.md) / [ADRs](./contexts/{{DEFAULT_CONTEXT_PATH}}/docs/adr/) |
+| `packages/contracts`           | Published contracts |    No | Cross-context DTOs, events, and ports             | [ARCHITECTURE.md](./packages/contracts/ARCHITECTURE.md)                | [c4component.md](./packages/contracts/c4component.md)                             | Root glossary                                                                                                       |
+| `packages/platform`            | Technical platform  |    No | Cross-cutting technical utilities                 | [ARCHITECTURE.md](./packages/platform/ARCHITECTURE.md)                 | [c4component.md](./packages/platform/c4component.md)                              | Root glossary                                                                                                       |
+| `tests/architecture`           | Architecture tests  |    No | Executable dependency rules and baseline          | [ARCHITECTURE.md](./tests/architecture/ARCHITECTURE.md)                | [c4component.md](./tests/architecture/c4component.md)                             | Root ADRs                                                                                                           |
+
+Root C4 views: [System Context](./c4context.md) · [Container](./c4container.md).
 
 ## Maintenance rule
 
 When adding, removing, renaming, or changing a module boundary:
 
 1. update this map;
-2. create or update the module's `ARCHITECTURE.md`;
-3. update the executable architecture test;
-4. record an ADR when the boundary is hard to reverse, surprising, or trade-off-driven.
+2. create or update the module's `ARCHITECTURE.md` and `c4component.md`;
+3. update root `c4context.md` / `c4container.md` when external systems, containers, data stores, queues, protocols, or deployment shape change;
+4. update the executable architecture test;
+5. complete the PR C4/architecture impact checklist;
+6. record an ADR when the boundary is hard to reverse, surprising, or trade-off-driven.

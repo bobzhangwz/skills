@@ -26,6 +26,25 @@ The executable rule is run with:
 devbox run arch:check
 ```
 
+## C4 diagrams and pull requests
+
+C4 diagrams are maintained as code-adjacent files, not only inside `ARCHITECTURE.md`:
+
+- [`c4context.md`](./c4context.md) — System Context for actors and external systems;
+- [`c4container.md`](./c4container.md) — deployable containers, data stores, queues/topics, and protocols;
+- `c4component.md` beside every module/package — internal components and dependencies for that module.
+
+Use the installed `c4-architecture` skill when creating, reviewing, or updating these files.
+
+Before committing or creating/updating a PR, review the diff for architectural drift. Update every affected C4 level in the same change:
+
+- external actors/systems or integrations → `c4context.md`;
+- deployables, data stores, queues/topics, technologies, or protocols → `c4container.md`;
+- module/package internals, ports, adapters, or dependencies → the affected `c4component.md`;
+- module boundaries or dependency rules → `ARCHITECTURE.md`, `ARCHITECTURE-MAP.md`, and the architecture test too.
+
+If no C4 update is needed, state why in the PR’s `## C4 / architecture impact` section. When creating a PR, complete [`.github/pull_request_template.md`](./.github/pull_request_template.md); never merge a boundary, dependency, integration, or runtime-topology change without the corresponding C4/ADR/architecture-test update.
+
 ## Common commands
 
 ```bash

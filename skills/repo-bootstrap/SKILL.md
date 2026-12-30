@@ -1,6 +1,6 @@
 ---
 name: repo-bootstrap
-description: Bootstrap a new or empty repository with Devbox/direnv/.env.dev, pre-commit, EditorConfig/oxfmt, locked Matt Pocock and Wondelai skills, stack-specific ArchUnit tests, a domain-oriented one-entry modular layout, ARCHITECTURE/GLOSSARY/ADR documentation, AGENTS.md routing, and the final setup-matt-pocock-skills handoff. Use when creating, scaffolding, or standardizing a repository with these conventions.
+description: Bootstrap a new or empty repository with Devbox/direnv/.env.dev, pre-commit, EditorConfig/oxfmt, locked Matt Pocock/Wondelai/C4 skills, stack-specific ArchUnit tests, a domain-oriented one-entry modular layout, ARCHITECTURE/GLOSSARY/ADR documentation, root c4context.md/c4container.md plus per-module c4component.md, PR C4 drift checks, AGENTS.md routing, and the final setup-matt-pocock-skills handoff. Use when creating, scaffolding, or standardizing a repository with these conventions.
 ---
 
 # Repo Bootstrap
@@ -15,7 +15,8 @@ The run is complete only when every applicable item is true:
 - Devbox, direnv, `.env.dev`, EditorConfig, oxfmt, pre-commit, and the common files from `templates/common/` are present and substituted; a final search finds no unresolved `{{` placeholders.
 - Exactly one stack adapter under `references/stacks/` was followed; its architecture test and canonical commands exist.
 - The one entry/composition module and domain modules match `references/target-layout.md`.
-- Root and module `ARCHITECTURE.md`, root `ARCHITECTURE-MAP.md`, root glossary/map, ADR locations, `AGENTS.md`, and `docs/agents/skills.md` exist at the agreed granularity.
+- Root and module `ARCHITECTURE.md`, root `ARCHITECTURE-MAP.md`, root `c4context.md` and `c4container.md`, every module/package `c4component.md`, root glossary/map, ADR locations, `AGENTS.md`, PR template, and `docs/agents/skills.md` exist at the agreed granularity.
+- The installed `c4-architecture` skill and AGENTS/PR workflow require C4 review/update with code changes and pull requests.
 - Matt Pocock and Wondelai skills are recorded in `skills-lock.json`; generated skill directories are ignored and `npx skills install --agent claude-code` restores them.
 - `pre-commit run --all-files`, the selected stack's fast tests, and its architecture check pass, or every failure is reported with the exact command and remaining fix.
 - The Matt Pocock setup handoff either completed or was explicitly deferred by the user.
@@ -82,6 +83,7 @@ Read [references/target-layout.md](references/target-layout.md). Create the sing
 For every module/package:
 
 - create `ARCHITECTURE.md` from `templates/modules/ARCHITECTURE.md.tmpl`;
+- reserve a neighboring `c4component.md`, generated in step 7 from the installed `c4-architecture` skill template;
 - add its row to root `ARCHITECTURE-MAP.md`;
 - link its glossary/ADR ownership in `GLOSSARY-MAP.md`.
 
@@ -94,7 +96,8 @@ For true bounded-context/domain modules, create `GLOSSARY.md` and `docs/adr/` wh
 Read [references/skills-cli.md](references/skills-cli.md). Run the initial non-interactive `skills add` commands for:
 
 - all `mattpocock/skills`;
-- `wondelai/skills` skills `clean-architecture`, `clean-code`, and `domain-driven-design`.
+- `wondelai/skills` skills `clean-architecture`, `clean-code`, and `domain-driven-design`;
+- `c4-architecture` from `bobzhangwz/skills`.
 
 Use project scope, Claude symlinks, and `--no-gitignore` because the bootstrap-written `.gitignore` already owns both generated skill roots. Then run `npx -y skills@latest install --agent claude-code`, verify ignores with `git check-ignore`, and verify required skills with `npx -y skills@latest list`.
 
@@ -106,16 +109,21 @@ Do not edit files inside `.agents/skills/`; they are third-party installed copie
 
 Read [references/documentation.md](references/documentation.md). Substitute:
 
-- root `ARCHITECTURE.md` with the required System Context, Layer Map & Dependency Rule, C4 Mermaid diagram, Bounded Contexts & Context Map, Data & Storage Decisions, and Decision Log sections;
+- root `ARCHITECTURE.md` with the required System Context, Layer Map & Dependency Rule, links to the authoritative C4 files, Bounded Contexts & Context Map, Data & Storage Decisions, and Decision Log sections;
 - `ARCHITECTURE-MAP.md`;
+- root `c4context.md` and `c4container.md` from the installed `c4-architecture` templates;
+- `<module>/c4component.md` for every module/package row in `ARCHITECTURE-MAP.md`, using the installed C4 component template and correct relative links;
 - root `GLOSSARY.md` and `GLOSSARY-MAP.md`;
 - `docs/adr/0001-architecture-enforcement.md` from the ADR template, filled with the selected adapter's exact package/version/provenance;
+- `.github/pull_request_template.md` with the C4/architecture impact checklist;
 - `AGENTS.md` as a concise router, not a copy of skill docs;
 - `docs/agents/skills.md` with restore commands and skill-family triggers.
 
+Read the installed `.agents/skills/c4-architecture/SKILL.md` and its templates before generating C4 files. Replace unknown facts with explicit assumptions/open questions; do not invent components or integrations.
+
 Do not invent domain terms. Glossary entries wait for real terms; the bootstrap file may contain only project identity and format guidance. ADRs are created for real irreversible decisions, including the architecture-tool choice, rather than empty numbered files.
 
-**Criterion:** AGENTS.md names every mandatory index and command; no third-party skill body is duplicated; generated docs pass oxfmt.
+**Criterion:** AGENTS.md names every mandatory index, command, and the PR C4-update gate; every module/package has a linked `c4component.md`; no third-party skill body is duplicated; generated docs pass oxfmt.
 
 ### 8. Validate before handoff
 
@@ -130,6 +138,8 @@ devbox run test:fast
 ```
 
 Rendering substitutes placeholders of different lengths, so normalize Markdown/JSON/YAML after generation before treating `format:check` as a failure.
+
+Validate the C4 contract: root `c4context.md` and `c4container.md` exist; every `ARCHITECTURE-MAP.md` module row has a neighboring `c4component.md`; Mermaid fences are balanced; and local Markdown links resolve.
 
 Run the stack adapter's negative smoke test: introduce one forbidden dependency, confirm the architecture check fails, remove it, and confirm green. Run the full test/check command defined by the adapter when practical; otherwise report why it was skipped.
 
@@ -150,7 +160,7 @@ On yes, read and follow the installed `setup-matt-pocock-skills/SKILL.md` from t
 Report:
 
 - target path and created/merged files;
-- stack, module list, and architecture command;
+- stack, module list, architecture command, and C4 files created;
 - skills installed and lockfile path;
 - checks run and their results;
 - Matt setup status;

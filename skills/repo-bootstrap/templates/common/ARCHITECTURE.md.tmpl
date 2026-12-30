@@ -13,17 +13,7 @@ Key integrations:
 
 Load reality: {{LOAD_REALITY}}. Record back-of-envelope requests, data volume, users, and throughput here once known; do not present guesses as measurements.
 
-```mermaid
-C4Context
-  title System Context — {{PROJECT_NAME}}
-  Person(user, "User", "Primary actor")
-  System(app, "{{PROJECT_NAME}}", "{{SYSTEM_SUMMARY}}")
-  System_Ext(external1, "{{EXTERNAL_SYSTEM_1}}", "External dependency")
-  System_Ext(external2, "{{EXTERNAL_SYSTEM_2}}", "External dependency")
-  Rel(user, app, "Uses")
-  Rel(app, external1, "Integrates with")
-  Rel(app, external2, "Integrates with")
-```
+The authoritative Level 1 C4 view is [`c4context.md`](./c4context.md).
 
 ## Layer Map & Dependency Rule
 
@@ -48,21 +38,13 @@ Current architecture violations:
 
 The executable baseline lives in `tests/architecture/` and the selected stack's ArchUnit test. Update this table when a baseline exception or deliberate deviation exists.
 
-```mermaid
-C4Container
-  title Container Diagram — {{PROJECT_NAME}}
-  Person(user, "User")
-  Container(entry, "Bootstrap entry", "{{STACK}}", "Single process entrypoint and composition root")
-  Container(contexts, "Domain contexts", "{{STACK}} modules", "Domain, application, transport, and infrastructure modules")
-  Container(contracts, "Published contracts", "Shared package", "Cross-context events, DTOs, and ports")
-  ContainerDb(data, "Data store", "{{DATA_STORE}}", "System of record")
-  System_Ext(external, "External systems", "APIs / messaging", "Integrations and anti-corruption adapters")
-  Rel(user, entry, "Uses")
-  Rel(entry, contexts, "Starts and wires")
-  Rel(contexts, contracts, "Publishes/consumes")
-  Rel(contexts, data, "Reads/writes through adapters")
-  Rel(contexts, external, "Calls/subscribes through adapters")
-```
+The authoritative C4 views are:
+
+- [`c4context.md`](./c4context.md) — System Context, actors, and external systems;
+- [`c4container.md`](./c4container.md) — deployable containers, data stores, queues/topics, and protocols;
+- `c4component.md` beside each module/package — internal component view, indexed in [`ARCHITECTURE-MAP.md`](./ARCHITECTURE-MAP.md).
+
+When code changes boundaries, dependencies, integrations, runtime topology, or data/event contracts, update the affected C4 files in the same PR.
 
 ## Bounded Contexts & Context Map
 

@@ -16,8 +16,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
+c4_template_dir="$skill_dir/../c4-architecture/templates"
+
 cp -R "$template_dir/common/." "$tmp/"
 cp "$template_dir/modules/ARCHITECTURE.md.tmpl" "$tmp/MODULE-ARCHITECTURE.md"
+cp "$c4_template_dir/c4context.md" "$tmp/c4context.md"
+cp "$c4_template_dir/c4container.md" "$tmp/c4container.md"
+mkdir -p "$tmp/contexts/core"
+cp "$c4_template_dir/c4component.md" "$tmp/contexts/core/c4component.md"
 cd "$tmp"
 
 find . -type f -name '*.md.tmpl' -print0 | while IFS= read -r -d '' file; do
@@ -57,6 +63,22 @@ if git status --short | grep -q 'node_modules/'; then
   exit 1
 fi
 
-pre-commit run --all-files
+test -s c4context.md
+test -s c4container.md
+test -s contexts/core/c4component.md
+python3 - <<'PY'
+from pathlib import Path
+for name in ('c4context.md', 'c4container.md', 'contexts/core/c4component.md'):
+    text = Path(name).read_text()
+    if text.count('```') % 2:
+        raise SystemExit(f'Unbalanced code fences in {name}')
+    if '{{' in text:
+        raise SystemExit(f'Unresolved placeholder in {name}')
+PY
+
+if ! pre-commit run --all-files; then
+  echo "First pre-commit run failed; rerunning to distinguish auto-fixes from real failures." >&2
+  pre-commit run --all-files
+fi
 
 echo "Common template smoke test passed: $tmp"

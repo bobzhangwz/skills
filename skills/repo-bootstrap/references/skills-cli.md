@@ -30,6 +30,13 @@ npx -y skills@latest add wondelai/skills \
   --yes \
   --no-gitignore
 
+npx -y skills@latest add bobzhangwz/skills \
+  --skill c4-architecture \
+  --agent claude-code \
+  --symlink \
+  --yes \
+  --no-gitignore
+
 npx -y skills@latest install --agent claude-code
 npx -y skills@latest list
 ```
@@ -41,7 +48,8 @@ Repeated `--skill` flags were verified with `skills` 1.13.1. The Matt source cur
 `skills-lock.json` must contain:
 
 - Matt Pocock skills from `mattpocock/skills`, including `setup-matt-pocock-skills` and `domain-modeling`;
-- `clean-architecture`, `clean-code`, and `domain-driven-design` from `wondelai/skills`.
+- `clean-architecture`, `clean-code`, and `domain-driven-design` from `wondelai/skills`;
+- `c4-architecture` from `bobzhangwz/skills`, which owns the C4 file contract and PR drift workflow.
 
 The lockfile is committed. The generated skill directories are ignored:
 
@@ -78,5 +86,6 @@ Use `--frozen-lockfile` in CI when hashes are expected to match. Use `--no-froze
 - `clean-architecture`: dependency direction, use cases, adapters, boundaries.
 - `clean-code`: naming, functions, comments, tests, and review cleanup.
 - `domain-driven-design`: bounded contexts, ubiquitous language, context relationships.
+- `c4-architecture`: create/update/review `c4context.md`, `c4container.md`, and per-module `c4component.md`, including PR architecture-drift checks.
 
 Do not copy these skills' bodies into `AGENTS.md`. The installed `SKILL.md` files are the source of truth for their instructions.
