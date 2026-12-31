@@ -43,6 +43,12 @@ PY
 mv .gitignore.tmpl .gitignore
 mv devbox.json.tmpl devbox.json
 mv .pre-commit-config.yaml.tmpl .pre-commit-config.yaml
+cat > skills-lock.json <<'JSON'
+{
+  "skills": {},
+  "version": 2
+}
+JSON
 
 git init -b main >/dev/null
 mkdir -p node_modules/dummy
@@ -63,17 +69,31 @@ if git status --short | grep -q 'node_modules/'; then
   exit 1
 fi
 
+test -s README.md
 test -s c4context.md
 test -s c4container.md
 test -s contexts/core/c4component.md
 python3 - <<'PY'
 from pathlib import Path
-for name in ('c4context.md', 'c4container.md', 'contexts/core/c4component.md'):
-    text = Path(name).read_text()
+import re
+for name in ('README.md', 'c4context.md', 'c4container.md', 'contexts/core/c4component.md'):
+    path = Path(name)
+    text = path.read_text()
     if text.count('```') % 2:
         raise SystemExit(f'Unbalanced code fences in {name}')
     if '{{' in text:
         raise SystemExit(f'Unresolved placeholder in {name}')
+
+readme = Path('README.md').read_text()
+missing = []
+for match in re.finditer(r'\[[^\]]*\]\(([^)]+)\)', readme):
+    target = match.group(1).split('#', 1)[0]
+    if not target or re.match(r'^[a-z]+:', target):
+        continue
+    if not (Path('README.md').parent / target).resolve().exists():
+        missing.append(target)
+if missing:
+    raise SystemExit(f'Missing README link targets: {missing}')
 PY
 
 if ! pre-commit run --all-files; then

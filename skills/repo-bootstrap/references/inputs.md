@@ -56,6 +56,24 @@ The architecture ADR template requires values taken from the selected stack adap
 
 Record the exact version and lockfile/hash evidence from the generated target, not only the version seen while authoring the skill.
 
+## README substitution values
+
+The root README template requires `PROJECT_NAME`, `PROJECT_SLUG`, `STACK`, `ENTRY_MODULE`, `SYSTEM_SUMMARY`, and `STACK_INSTALL_COMMAND`. Derive `STACK_INSTALL_COMMAND` from the selected adapter's native package manager:
+
+| Stack        | Typical `STACK_INSTALL_COMMAND`                                            |
+| ------------ | -------------------------------------------------------------------------- |
+| `typescript` | `npm install` (or `pnpm install` when the adapter selects pnpm workspaces) |
+| `python`     | `uv sync`                                                                  |
+| `dotnet`     | `dotnet restore`                                                           |
+| `ruby`       | `bundle install`                                                           |
+| `rust`       | `cargo fetch`                                                              |
+| `zig`        | `zig build` (fetches declared dependencies)                                |
+| `go`         | `go mod download`                                                          |
+| `java`       | `mvn -DskipTests compile` (or the adapter's Gradle equivalent)             |
+| `php`        | `composer install`                                                         |
+
+Adjust the command to the exact generated manifests and lockfiles. If the target already has a README, preserve its valid project-specific content and merge the missing bootstrap sections instead of overwriting it.
+
 ## Substitution syntax
 
 Templates use `{{UPPER_SNAKE_CASE}}` placeholders. Replace them with resolved values. Preserve code braces that are not double-brace placeholders.

@@ -1,0 +1,121 @@
+# {{PROJECT_NAME}}
+
+{{SYSTEM_SUMMARY}}
+
+## Quick start
+
+### Prerequisites
+
+- Git
+- [Devbox](https://www.jetify.com/devbox/docs/) for reproducible system/toolchain dependencies
+- [direnv](https://direnv.net/) for automatic Devbox and environment loading
+- A Claude Code-compatible agent setup if you want to use the installed agent skills
+
+### Setup
+
+```bash
+git clone <repository-url>
+cd {{PROJECT_SLUG}}
+
+# Trust this project's .envrc, then install the reproducible toolchain.
+direnv allow
+devbox install
+
+# Install language/package dependencies for the selected {{STACK}} stack.
+{{STACK_INSTALL_COMMAND}}
+
+# Create local environment secrets/config. .env.dev is ignored by Git.
+cp .env.dev.example .env.dev
+
+# Install Git hooks.
+pre-commit install --hook-type pre-commit
+pre-commit install --hook-type pre-push
+
+# Restore agent skills from skills-lock.json.
+npx -y skills@latest install --agent claude-code
+```
+
+## Common commands
+
+```bash
+devbox run format          # Format TOML/Markdown/YAML/JSON with oxfmt
+devbox run format:check    # Check TOML/Markdown/YAML/JSON formatting
+devbox run lint            # Run stack-specific static analysis
+devbox run arch:check      # Run executable architecture/dependency rules
+devbox run test:fast       # Run fast unit/architecture tests
+devbox run test            # Run the full test suite
+devbox run check           # Run the local verification bundle
+
+pre-commit run --all-files # Run every configured pre-commit hook
+```
+
+The exact stack commands are defined in `devbox.json` and the selected stack adapter used during bootstrap.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| [`ARCHITECTURE.md`](./ARCHITECTURE.md) | System context, dependency rule, bounded contexts, data decisions, and decision log |
+| [`ARCHITECTURE-MAP.md`](./ARCHITECTURE-MAP.md) | Index of every module/package and its local architecture/C4 documents |
+| [`c4context.md`](./c4context.md) | Level 1 C4 System Context diagram |
+| [`c4container.md`](./c4container.md) | Level 2 C4 Container diagram |
+| `**/c4component.md` | Level 3 C4 Component diagram beside each module/package |
+| [`GLOSSARY.md`](./GLOSSARY.md) / [`GLOSSARY-MAP.md`](./GLOSSARY-MAP.md) | Ubiquitous language and context-to-glossary routing |
+| [`docs/adr/`](./docs/adr/) | Architecture Decision Records |
+| [`docs/agents/skills.md`](./docs/agents/skills.md) | Installed agent skill families and restore commands |
+| [`AGENTS.md`](./AGENTS.md) | Agent-facing commands, boundaries, documentation rules, and PR workflow |
+| [`.github/pull_request_template.md`](./.github/pull_request_template.md) | PR checklist, including C4/architecture impact |
+| [`skills-lock.json`](./skills-lock.json) | Locked agent-skill sources and hashes |
+
+The initial layout is a modular monolith with one entry/composition module under `{{ENTRY_MODULE}}`, domain-oriented modules under `contexts/`, shared contracts/platform packages, and executable architecture tests under `tests/architecture/`.
+
+## Environment variables
+
+Local development variables live in `.env.dev`, which is ignored by Git. See `.env.dev.example` for required keys and safe placeholders. `.envrc` activates Devbox and loads `.env.dev` with direnv's `dotenv_if_exists`.
+
+## Architecture and C4 updates
+
+Architecture rules are enforced by the stack-specific ArchUnit-style test suite. When a change affects boundaries, dependencies, external integrations, data stores, queues/topics, protocols, runtime topology, or module internals, update the relevant C4 files in the same pull request:
+
+- external actors/systems or integrations → `c4context.md`;
+- deployables, data stores, queues/topics, technologies, or protocols → `c4container.md`;
+- module/package components, ports, adapters, or dependencies → the nearest `c4component.md`;
+- module inventory or dependency policy → `ARCHITECTURE-MAP.md`, `ARCHITECTURE.md`, and the architecture test.
+
+The pull-request template records the C4 files updated or the reason no C4 update was needed.
+
+## Agent delivery workflow
+
+This repository installs the Matt Pocock engineering skills from `mattpocock/skills`, plus `clean-architecture`, `clean-code`, `domain-driven-design`, and `c4-architecture`.
+
+A typical feature workflow is:
+
+1. **`/grill-with-docs` — sharpen the plan and capture domain knowledge.** Use this at the start of a feature, refactor, or undocumented-repo exploration. It runs a stateful, round-by-round interview and writes resolved vocabulary into `GLOSSARY.md`/context glossaries and qualifying hard-to-reverse decisions into ADRs while the discussion proceeds. For an undocumented repository, say: `help me document my repo`. It delegates to the `grilling` and `domain-modeling` skills. Reference: <https://www.aihero.dev/skills-grill-with-docs>.
+
+2. **`/to-spec` — synthesize the specification.** Stay in the same conversation after grilling. `/to-spec` does not run another interview; it synthesizes the discussion and repository context into a spec, uses the project glossary and ADRs, proposes test seams, and publishes the spec to the configured issue tracker with the `ready-for-agent` label.
+
+3. **`/to-tickets` — create tracer-bullet implementation tickets.** Break the approved spec into narrow, vertically complete slices that each deliver verifiable end-to-end behavior in one fresh agent context. The skill drafts blocking relationships, asks for approval of granularity and edges, then publishes one ticket per file under `.scratch/<feature-slug>/issues/` for the local tracker or one issue per ticket in GitHub/GitLab.
+
+4. **`/implement <ticket-or-spec>` — build the work.** Implement one ticket or the supplied spec. The skill fetches the ticket when referenced, uses test-driven development at the agreed seams where practical, runs type checks and focused tests during implementation, runs the full test suite at the end, and commits the work to the current branch.
+
+5. **`/code-review <fixed-point>` — review before merge or PR.** Review the diff against `main`, a merge base, commit, tag, or branch along two separate axes: **Standards** (repo conventions plus the built-in code-smell baseline) and **Spec** (missing, partial, incorrect, or unrequested behavior). It runs the two reviews in parallel sub-agents and reports them side by side.
+
+After review, push the branch and open a pull request. Complete the PR template, especially the C4/architecture impact and verification sections. For small changes, the grilling session may be followed directly by `/implement` without creating a full ticket set.
+
+## Installed skills
+
+Generated skill directories under `.agents/skills/` and `.claude/skills/` are not committed. Restore them with:
+
+```bash
+npx -y skills@latest install --agent claude-code
+```
+
+See [`docs/agents/skills.md`](./docs/agents/skills.md) for the complete skill list and source commands.
+
+## Contributing
+
+- Keep domain code independent of frameworks, transport, databases, brokers, and concrete infrastructure.
+- Put orchestration and concrete wiring in the entry/composition module and infrastructure adapters.
+- Use published contracts or events for cross-context collaboration.
+- Add tests and architecture rules with boundary changes.
+- Run `devbox run check` or the relevant focused checks before opening a PR.

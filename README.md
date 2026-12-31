@@ -13,6 +13,7 @@ Bootstraps a new repository with:
 - Matt Pocock, Wondelai, and `c4-architecture` skills restored from a committed lockfile;
 - stack-specific ArchUnit-style architecture tests;
 - a one-entry modular-monolith layout with domain-oriented modules;
+- a project `README.md` with quickstart and the Matt Pocock `grill-with-docs` → `to-spec` → `to-tickets` → `implement` → `code-review` workflow;
 - root/module `ARCHITECTURE.md`, architecture and glossary maps, glossaries, and ADRs;
 - root `c4context.md` and `c4container.md`, plus `c4component.md` for every module/package;
 - PR-time C4 review/update guidance and pull-request checklist;

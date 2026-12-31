@@ -28,6 +28,7 @@ required_files=(
   templates/common/.gitignore.tmpl
   templates/common/.oxfmtrc.json
   templates/common/.pre-commit-config.yaml.tmpl
+  templates/common/README.md.tmpl
   templates/common/devbox.json.tmpl
   templates/common/AGENTS.md.tmpl
   templates/common/ARCHITECTURE.md.tmpl

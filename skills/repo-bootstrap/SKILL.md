@@ -15,7 +15,7 @@ The run is complete only when every applicable item is true:
 - Devbox, direnv, `.env.dev`, EditorConfig, oxfmt, pre-commit, and the common files from `templates/common/` are present and substituted; a final search finds no unresolved `{{` placeholders.
 - Exactly one stack adapter under `references/stacks/` was followed; its architecture test and canonical commands exist.
 - The one entry/composition module and domain modules match `references/target-layout.md`.
-- Root and module `ARCHITECTURE.md`, root `ARCHITECTURE-MAP.md`, root `c4context.md` and `c4container.md`, every module/package `c4component.md`, root glossary/map, ADR locations, `AGENTS.md`, PR template, and `docs/agents/skills.md` exist at the agreed granularity.
+- Root `README.md`, root and module `ARCHITECTURE.md`, root `ARCHITECTURE-MAP.md`, root `c4context.md` and `c4container.md`, every module/package `c4component.md`, root glossary/map, ADR locations, `AGENTS.md`, PR template, and `docs/agents/skills.md` exist at the agreed granularity.
 - The installed `c4-architecture` skill and AGENTS/PR workflow require C4 review/update with code changes and pull requests.
 - Matt Pocock and Wondelai skills are recorded in `skills-lock.json`; generated skill directories are ignored and `npx skills install --agent claude-code` restores them.
 - `pre-commit run --all-files`, the selected stack's fast tests, and its architecture check pass, or every failure is reported with the exact command and remaining fix.
@@ -41,7 +41,7 @@ If the target is the current working repository, state that explicitly before wr
 
 ### 2. Inspect before writing
 
-Inspect the target for an existing Git repository, manifests, `devbox.json`, `.envrc`, `.pre-commit-config.yaml`, `AGENTS.md`/`CLAUDE.md`, docs, and `skills-lock.json`.
+Inspect the target for an existing Git repository, `README.md`, manifests, `devbox.json`, `.envrc`, `.pre-commit-config.yaml`, `AGENTS.md`/`CLAUDE.md`, docs, and `skills-lock.json`.
 
 - Preserve existing user content. Merge configuration rather than overwriting it.
 - If `AGENTS.md` and `CLAUDE.md` both exist, preserve both and update the file the Matt setup skill chooses; do not create a competing instruction file.
@@ -58,6 +58,7 @@ Read [references/tooling.md](references/tooling.md), then copy and substitute th
 - `.gitignore`;
 - `.editorconfig` and `.oxfmtrc.json`;
 - `.pre-commit-config.yaml`;
+- root `README.md` from `templates/common/README.md.tmpl` when absent, otherwise merge missing sections into the existing README;
 - common documentation and agent-routing templates.
 
 Run `direnv allow` for the target after `.envrc` is written. Install Git hooks with `pre-commit install --hook-type pre-commit --hook-type pre-push`.
@@ -109,6 +110,7 @@ Do not edit files inside `.agents/skills/`; they are third-party installed copie
 
 Read [references/documentation.md](references/documentation.md). Substitute:
 
+- root `README.md` with quickstart, common commands, repository map, environment notes, C4/PR workflow, and the Matt Pocock delivery workflow summary;
 - root `ARCHITECTURE.md` with the required System Context, Layer Map & Dependency Rule, links to the authoritative C4 files, Bounded Contexts & Context Map, Data & Storage Decisions, and Decision Log sections;
 - `ARCHITECTURE-MAP.md`;
 - root `c4context.md` and `c4container.md` from the installed `c4-architecture` templates;
